@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  password      String
+  role          String   @default("USER") // USER, TECHNICIAN, ADMIN
+  
+  // Relações
+  tickets       Ticket[] @relation("UserTickets")
+  assignedTasks Ticket[] @relation("TechnicianTickets")
+}
+
+model Category {
+  id      String   @id @default(uuid())
+  name    String   @unique
+  tickets Ticket[]
+}
+
+model Ticket {
+  id           String   @id @default(uuid())
+  title        String
+  description  String
+  status       String   @default("OPEN") // OPEN, IN_PROGRESS, CLOSED
+  createdAt    DateTime @default(now())
+
+  authorId     String
+  author       User     @relation("UserTickets", fields: [authorId], references: [id])
+
+  technicianId String?
+  technician   User?    @relation("TechnicianTickets", fields: [technicianId], references: [id])
+
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+}
